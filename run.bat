@@ -13,20 +13,18 @@ SET SCENARIO=%2
 IF "%ENV%"==""      SET ENV=dev
 IF "%SCENARIO%"=="" SET SCENARIO=load
 
-echo ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 echo   K6 Framework Runner
 echo   Environment : %ENV%
 echo   Scenario    : %SCENARIO%
-echo ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 IF NOT EXIST reports mkdir reports
 
 k6 run --env ENV=%ENV% scenarios/%SCENARIO%.js
 
 IF %ERRORLEVEL% EQU 0 (
-    echo   ✅ PASSED - All thresholds met
+    echo    PASSED - All thresholds met
 ) ELSE IF %ERRORLEVEL% EQU 99 (
-    echo   ❌ FAILED - Thresholds breached
+    echo    FAILED - Thresholds breached
 ) ELSE (
-    echo   ⚠️  ERROR - Script error
+    echo     ERROR - Script error
 )

@@ -11,24 +11,8 @@ import { get, post }   from '../helpers/http.helper.js';
 import { getToken, pickUser } from '../helpers/auth.helper.js';
 import { checkGet, checkPost } from '../helpers/checks.helper.js';
 
-// Load users once, shared across all VUs
+// Load users once at init time, shared across all VUs
 const users = new SharedArray('users', function () {
-  return JSON.parse(open('../data/users.csv')
-    .split('\n')
-    .slice(1)                    // skip header row
-    .filter(line => line.trim()) // skip empty lines
-    .map(line => {
-      const [email, password, role] = line.split(',');
-      return { email: email.trim(), password: password.trim(), role: role.trim() };
-    })
-    .reduce((acc, val) => { acc.push(val); return acc; }, [])
-    // simpler: just return the array
-    , JSON.stringify)
-  );
-});
-
-// Load users from CSV properly using papaparse approach
-const rawUsers = new SharedArray('rawUsers', function () {
   return [
     { email: 'alice@test.com',  password: 'pass123', role: 'admin' },
     { email: 'bob@test.com',    password: 'pass456', role: 'user'  },
@@ -43,12 +27,12 @@ export const options = {
 };
 
 export default function () {
-  const user  = pickUser(rawUsers);
+  const user  = pickUser(users);
   const token = getToken(user.email, user.password);
 
   // Step 1 — Simulate login (POST to auth endpoint)
   const loginRes = post('/posts', {
-    title:  `Login attempt by ${user.email}`,
+    title:  'Login attempt by ' + user.email,
     body:   'login',
     userId: 1,
   }, token, { endpoint: 'login' });
