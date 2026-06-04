@@ -1,0 +1,7 @@
+[
+  { "title": "Performance Testing with K6",  "body": "K6 is a modern load testing tool", "userId": 1 },
+  { "title": "Load Testing Best Practices",  "body": "Always test before going live",    "userId": 2 },
+  { "title": "Understanding p95 and p99",    "body": "Percentiles matter more than avg", "userId": 3 },
+  { "title": "CI/CD and Performance Gates",  "body": "Automate your performance tests",  "userId": 4 },
+  { "title": "Stress Testing Your API",      "body": "Find your breaking point early",   "userId": 5 }
+]

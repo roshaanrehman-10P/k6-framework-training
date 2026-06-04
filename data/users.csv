@@ -1,0 +1,6 @@
+email,password,role
+alice@test.com,pass123,admin
+bob@test.com,pass456,user
+carol@test.com,pass789,user
+david@test.com,pass321,user
+eve@test.com,pass654,admin
