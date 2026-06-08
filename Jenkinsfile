@@ -21,6 +21,8 @@ pipeline {
 
     environment {
         REPORTS_DIR = 'reports'
+        // Full path to cmd.exe — fixes "cmd is not recognized" on Windows Jenkins service
+        CMD = 'C:\\Windows\\System32\\cmd.exe'
     }
 
     stages {
@@ -34,19 +36,19 @@ pipeline {
 
         stage('Verify K6') {
             steps {
-                bat 'k6 version'
+                bat label: 'Check K6', script: 'C:\\Windows\\System32\\cmd.exe /c k6 version'
             }
         }
 
         stage('Create Reports Dir') {
             steps {
-                bat 'if not exist reports mkdir reports'
+                bat label: 'Create reports folder', script: 'C:\\Windows\\System32\\cmd.exe /c if not exist reports mkdir reports'
             }
         }
 
         stage('Validate Scripts') {
             steps {
-                bat "k6 run --dry-run --env ENV=${params.ENV} scenarios/${params.SCENARIO}.js"
+                bat label: 'Dry run validation', script: "C:\\Windows\\System32\\cmd.exe /c k6 run --dry-run --env ENV=${params.ENV} scenarios/${params.SCENARIO}.js"
                 echo 'Script validation passed'
             }
         }
@@ -58,10 +60,10 @@ pipeline {
                         def scenarios = ['load', 'stress', 'spike']
                         for (def scenario in scenarios) {
                             echo "Running scenario: ${scenario}"
-                            bat "k6 run --env ENV=${params.ENV} --out json=reports/results-${params.ENV}-${scenario}.json scenarios/${scenario}.js"
+                            bat label: "Run ${scenario}", script: "C:\\Windows\\System32\\cmd.exe /c k6 run --env ENV=${params.ENV} --out json=reports/results-${params.ENV}-${scenario}.json scenarios/${scenario}.js"
                         }
                     } else {
-                        bat "k6 run --env ENV=${params.ENV} --out json=reports/results-${params.ENV}-${params.SCENARIO}.json scenarios/${params.SCENARIO}.js"
+                        bat label: "Run ${params.SCENARIO}", script: "C:\\Windows\\System32\\cmd.exe /c k6 run --env ENV=${params.ENV} --out json=reports/results-${params.ENV}-${params.SCENARIO}.json scenarios/${params.SCENARIO}.js"
                     }
                 }
             }
@@ -80,10 +82,10 @@ pipeline {
 
     post {
         success {
-            echo "PASSED | ENV: ${params.ENV} | SCENARIO: ${params.SCENARIO} | All thresholds met - safe to deploy"
+            echo "PASSED | ENV: ${params.ENV} | SCENARIO: ${params.SCENARIO} | All thresholds met"
         }
         failure {
-            echo "FAILED | ENV: ${params.ENV} | SCENARIO: ${params.SCENARIO} | Thresholds breached or script error - check console"
+            echo "FAILED | ENV: ${params.ENV} | SCENARIO: ${params.SCENARIO} | Check console output"
         }
         always {
             cleanWs()
