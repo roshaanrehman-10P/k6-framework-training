@@ -28,22 +28,25 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
-                echo "Branch: ${env.BRANCH_NAME ?: 'local'}"
                 echo "Environment: ${params.ENV} | Scenario: ${params.SCENARIO}"
             }
         }
 
         stage('Verify K6') {
             steps {
-                // Just verify k6 is available — no bash command substitution
-                sh 'k6 version'
+                bat 'k6 version'
+            }
+        }
+
+        stage('Create Reports Dir') {
+            steps {
+                bat 'if not exist reports mkdir reports'
             }
         }
 
         stage('Validate Scripts') {
             steps {
-                sh 'mkdir -p ${REPORTS_DIR}'
-                sh "k6 run --dry-run --env ENV=${params.ENV} scenarios/${params.SCENARIO}.js"
+                bat "k6 run --dry-run --env ENV=${params.ENV} scenarios/${params.SCENARIO}.js"
                 echo 'Script validation passed'
             }
         }
@@ -55,10 +58,10 @@ pipeline {
                         def scenarios = ['load', 'stress', 'spike']
                         for (def scenario in scenarios) {
                             echo "Running scenario: ${scenario}"
-                            sh "k6 run --env ENV=${params.ENV} --out json=${REPORTS_DIR}/results-${params.ENV}-${scenario}.json scenarios/${scenario}.js"
+                            bat "k6 run --env ENV=${params.ENV} --out json=reports/results-${params.ENV}-${scenario}.json scenarios/${scenario}.js"
                         }
                     } else {
-                        sh "k6 run --env ENV=${params.ENV} --out json=${REPORTS_DIR}/results-${params.ENV}-${params.SCENARIO}.json scenarios/${params.SCENARIO}.js"
+                        bat "k6 run --env ENV=${params.ENV} --out json=reports/results-${params.ENV}-${params.SCENARIO}.json scenarios/${params.SCENARIO}.js"
                     }
                 }
             }
@@ -77,10 +80,10 @@ pipeline {
 
     post {
         success {
-            echo "PERFORMANCE TESTS PASSED | ENV: ${params.ENV} | SCENARIO: ${params.SCENARIO} | All thresholds met"
+            echo "PASSED | ENV: ${params.ENV} | SCENARIO: ${params.SCENARIO} | All thresholds met - safe to deploy"
         }
         failure {
-            echo "PERFORMANCE TESTS FAILED | ENV: ${params.ENV} | SCENARIO: ${params.SCENARIO} | Check console output for details"
+            echo "FAILED | ENV: ${params.ENV} | SCENARIO: ${params.SCENARIO} | Thresholds breached or script error - check console"
         }
         always {
             cleanWs()
