@@ -8,6 +8,7 @@ import { sleep }      from 'k6';
 import { THRESHOLDS } from '../helpers/env.js';
 import { get }        from '../helpers/http.helper.js';
 import { checkGet }   from '../helpers/checks.helper.js';
+import { generateSummary } from '../helpers/summary.helper.js';
 
 export const options = {
   thresholds: {
@@ -17,6 +18,10 @@ export const options = {
     'http_req_duration{endpoint:user-todos}':       ['p(95)<1500'],
   },
 };
+
+export function handleSummary(data) {
+  return generateSummary(data, 'reports/search-report.html');
+}
 
 export default function () {
 

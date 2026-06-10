@@ -10,6 +10,7 @@ import { THRESHOLDS }  from '../helpers/env.js';
 import { get, post }   from '../helpers/http.helper.js';
 import { getToken, pickUser } from '../helpers/auth.helper.js';
 import { checkGet, checkPost } from '../helpers/checks.helper.js';
+import { generateSummary } from '../helpers/summary.helper.js';
 
 // Load users once at init time, shared across all VUs
 const users = new SharedArray('users', function () {
@@ -25,6 +26,10 @@ const users = new SharedArray('users', function () {
 export const options = {
   thresholds: THRESHOLDS,
 };
+
+export function handleSummary(data) {
+  return generateSummary(data, 'reports/login-report.html');
+}
 
 export default function () {
   const user  = pickUser(users);

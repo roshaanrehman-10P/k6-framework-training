@@ -9,6 +9,7 @@
  */
 
 import { THRESHOLDS } from '../helpers/env.js';
+import { generateSummary } from '../helpers/summary.helper.js';
 
 // Import all test functions
 import loginDefault   from '../tests/login.test.js';
@@ -55,6 +56,10 @@ export const options = {
   },
   thresholds: THRESHOLDS,
 };
+
+export function handleSummary(data) {
+  return generateSummary(data, 'reports/load-report.html');
+}
 
 export function loginScenario()  { loginDefault();  }
 export function postsScenario()  { postsDefault();  }

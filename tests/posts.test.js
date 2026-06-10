@@ -9,6 +9,7 @@ import { sleep }       from 'k6';
 import { THRESHOLDS }  from '../helpers/env.js';
 import { get, post, put, del } from '../helpers/http.helper.js';
 import { checkGet, checkPost, checkPut, checkDelete } from '../helpers/checks.helper.js';
+import { generateSummary } from '../helpers/summary.helper.js';
 
 // Load payloads once, shared across all VUs
 const payloads = new SharedArray('payloads', function () {
@@ -26,6 +27,10 @@ export const options = {
     'http_req_duration{endpoint:delete-post}':  ['p(95)<2000'],
   },
 };
+
+export function handleSummary(data) {
+  return generateSummary(data, 'reports/posts-report.html');
+}
 
 export default function () {
 
