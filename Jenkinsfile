@@ -21,8 +21,6 @@ pipeline {
 
     environment {
         REPORTS_DIR = 'reports'
-        // Full path to cmd.exe — fixes "cmd is not recognized" on Windows Jenkins service
-        CMD = 'C:\\Windows\\System32\\cmd.exe'
     }
 
     stages {
@@ -36,19 +34,19 @@ pipeline {
 
         stage('Verify K6') {
             steps {
-                bat label: 'Check K6', script: 'C:\\Windows\\System32\\cmd.exe /c k6 version'
+                powershell 'k6 version'
             }
         }
 
         stage('Create Reports Dir') {
             steps {
-                bat label: 'Create reports folder', script: 'C:\\Windows\\System32\\cmd.exe /c if not exist reports mkdir reports'
+                powershell 'New-Item -ItemType Directory -Force -Path reports | Out-Null'
             }
         }
 
         stage('Validate Scripts') {
             steps {
-                bat label: 'Dry run validation', script: "C:\\Windows\\System32\\cmd.exe /c k6 run --dry-run --env ENV=${params.ENV} scenarios/${params.SCENARIO}.js"
+                powershell "k6 run --dry-run --env ENV=${params.ENV} scenarios/${params.SCENARIO}.js"
                 echo 'Script validation passed'
             }
         }
@@ -60,10 +58,10 @@ pipeline {
                         def scenarios = ['load', 'stress', 'spike']
                         for (def scenario in scenarios) {
                             echo "Running scenario: ${scenario}"
-                            bat label: "Run ${scenario}", script: "C:\\Windows\\System32\\cmd.exe /c k6 run --env ENV=${params.ENV} --out json=reports/results-${params.ENV}-${scenario}.json scenarios/${scenario}.js"
+                            powershell "k6 run --env ENV=${params.ENV} --out json=reports/results-${params.ENV}-${scenario}.json scenarios/${scenario}.js"
                         }
                     } else {
-                        bat label: "Run ${params.SCENARIO}", script: "C:\\Windows\\System32\\cmd.exe /c k6 run --env ENV=${params.ENV} --out json=reports/results-${params.ENV}-${params.SCENARIO}.json scenarios/${params.SCENARIO}.js"
+                        powershell "k6 run --env ENV=${params.ENV} --out json=reports/results-${params.ENV}-${params.SCENARIO}.json scenarios/${params.SCENARIO}.js"
                     }
                 }
             }
@@ -72,7 +70,7 @@ pipeline {
         stage('Archive Results') {
             steps {
                 archiveArtifacts(
-                    artifacts:         'reports/*.json',
+                    artifacts:         'reports/*.json,reports/*.html',
                     allowEmptyArchive: true
                 )
                 echo 'Results archived'
