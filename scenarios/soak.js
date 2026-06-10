@@ -8,6 +8,7 @@
  */
 
 import { THRESHOLDS } from '../helpers/env.js';
+import { generateSummary } from '../helpers/summary.helper.js';
 import loginDefault   from '../tests/login.test.js';
 import postsDefault   from '../tests/posts.test.js';
 import searchDefault  from '../tests/search.test.js';
@@ -28,6 +29,10 @@ export const options = {
     http_req_failed:   ['rate<0.01'],
   },
 };
+
+export function handleSummary(data) {
+  return generateSummary(data, 'reports/soak-report.html');
+}
 
 // Distribute load across all test types
 export default function () {

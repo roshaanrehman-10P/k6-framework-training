@@ -7,6 +7,7 @@
  */
 
 import { THRESHOLDS } from '../helpers/env.js';
+import { generateSummary } from '../helpers/summary.helper.js';
 import searchDefault  from '../tests/search.test.js';
 
 export const options = {
@@ -31,6 +32,11 @@ export const options = {
     http_req_failed: ['rate<0.10'], // allow up to 10% errors during spike
   },
 };
+
+
+export function handleSummary(data) {
+  return generateSummary(data, 'reports/spike-report.html');
+}
 
 export default function () {
   searchDefault();

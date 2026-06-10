@@ -8,6 +8,7 @@
  */
 
 import { THRESHOLDS } from '../helpers/env.js';
+import { generateSummary } from '../helpers/summary.helper.js';
 import postsDefault   from '../tests/posts.test.js';
 
 export const options = {
@@ -32,6 +33,10 @@ export const options = {
     checks:            ['rate>0.50'],
   },
 };
+
+export function handleSummary(data) {
+  return generateSummary(data, 'reports/stress-report.html');
+}
 
 export default function () {
   postsDefault();
