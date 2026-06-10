@@ -20,7 +20,8 @@ pipeline {
     }
 
     environment {
-        REPORTS_DIR = 'reports'
+        REPORTS_DIR  = 'reports'
+        K6_PATH      = 'C:\\Program Files\\k6\\k6.exe'
     }
 
     stages {
@@ -34,19 +35,29 @@ pipeline {
 
         stage('Verify K6') {
             steps {
-                powershell 'k6 version'
+                script {
+                    def result = bat(
+                        returnStdout: true,
+                        script: '"C:\\Program Files\\k6\\k6.exe" version'
+                    )
+                    echo result.trim()
+                }
             }
         }
 
         stage('Create Reports Dir') {
             steps {
-                powershell 'New-Item -ItemType Directory -Force -Path reports | Out-Null'
+                script {
+                    bat 'if not exist reports mkdir reports'
+                }
             }
         }
 
         stage('Validate Scripts') {
             steps {
-                powershell "k6 run --dry-run --env ENV=${params.ENV} scenarios/${params.SCENARIO}.js"
+                script {
+                    bat "\"C:\\Program Files\\k6\\k6.exe\" run --dry-run --env ENV=${params.ENV} scenarios\\${params.SCENARIO}.js"
+                }
                 echo 'Script validation passed'
             }
         }
@@ -58,10 +69,10 @@ pipeline {
                         def scenarios = ['load', 'stress', 'spike']
                         for (def scenario in scenarios) {
                             echo "Running scenario: ${scenario}"
-                            powershell "k6 run --env ENV=${params.ENV} --out json=reports/results-${params.ENV}-${scenario}.json scenarios/${scenario}.js"
+                            bat "\"C:\\Program Files\\k6\\k6.exe\" run --env ENV=${params.ENV} --out json=reports\\results-${params.ENV}-${scenario}.json scenarios\\${scenario}.js"
                         }
                     } else {
-                        powershell "k6 run --env ENV=${params.ENV} --out json=reports/results-${params.ENV}-${params.SCENARIO}.json scenarios/${params.SCENARIO}.js"
+                        bat "\"C:\\Program Files\\k6\\k6.exe\" run --env ENV=${params.ENV} --out json=reports\\results-${params.ENV}-${params.SCENARIO}.json scenarios\\${params.SCENARIO}.js"
                     }
                 }
             }
