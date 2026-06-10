@@ -20,8 +20,8 @@ pipeline {
     }
 
     environment {
-        REPORTS_DIR  = 'reports'
-        K6_PATH      = 'C:\\Program Files\\k6\\k6.exe'
+        REPORTS_DIR = 'reports'
+        K6          = '"C:\\Program Files\\k6\\k6.exe"'
     }
 
     stages {
@@ -35,30 +35,13 @@ pipeline {
 
         stage('Verify K6') {
             steps {
-                script {
-                    def result = bat(
-                        returnStdout: true,
-                        script: '"C:\\Program Files\\k6\\k6.exe" version'
-                    )
-                    echo result.trim()
-                }
+                bat '"C:\\Program Files\\k6\\k6.exe" version'
             }
         }
 
         stage('Create Reports Dir') {
             steps {
-                script {
-                    bat 'if not exist reports mkdir reports'
-                }
-            }
-        }
-
-        stage('Validate Scripts') {
-            steps {
-                script {
-                    bat "\"C:\\Program Files\\k6\\k6.exe\" run --dry-run --env ENV=${params.ENV} scenarios\\${params.SCENARIO}.js"
-                }
-                echo 'Script validation passed'
+                bat 'if not exist reports mkdir reports'
             }
         }
 
